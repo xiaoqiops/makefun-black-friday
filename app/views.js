@@ -192,7 +192,11 @@ export function countLine(deals, state, shown) {
 export function dealHTML(d, deals) {
   const v = verdictOf(d);
   const rows = [{ store: d.store, price: d.price, url: d.url, here: true }];
-  if (d.extraStores) for (const x of d.extraStores) rows.push({ store: x.store, price: x.price, url: x.url, here: false });
+  // Same product at other stores: found from the deal list itself, by exact
+  // title, so the data file never has to repeat the comparison.
+  for (const x of deals) {
+    if (x.title === d.title && x.id !== d.id) rows.push({ store: x.store, price: x.price, url: x.url, here: false });
+  }
   rows.sort((a, b) => a.price - b.price);
   const cheapest = rows[0].price;
   const compare = rows.length > 1
